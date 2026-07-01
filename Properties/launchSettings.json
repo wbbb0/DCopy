@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "DCopy (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "DCopy (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

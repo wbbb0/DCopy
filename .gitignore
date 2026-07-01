@@ -1,0 +1,17 @@
+.vs/
+.vscode/
+.idea/
+
+bin/
+obj/
+publish/
+artifacts/
+
+*.user
+*.suo
+*.rsuser
+*.log
+*.tmp
+
+TestResults/
+coverage/

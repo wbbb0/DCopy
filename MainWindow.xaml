@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="directory_copy.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:directory_copy"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="DCopy">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid
+        x:Name="Root"
+        AllowDrop="True"
+        DragOver="Root_DragOver"
+        Drop="Root_Drop"
+        Padding="24"
+        RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Text="DCopy"
+                    FontSize="24"
+                    FontWeight="SemiBold" />
+                <TextBlock
+                    x:Name="SummaryText"
+                    Text="拖入文件或文件夹"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <CheckBox
+                    x:Name="GitChangesOnlyCheckBox"
+                    Content="仅 Git 修改"
+                    Margin="0,4,0,0" />
+            </StackPanel>
+
+            <Button
+                x:Name="CopyNextButton"
+                Grid.Column="1"
+                Click="CopyNextButton_Click"
+                IsEnabled="False">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Copy" />
+                    <TextBlock Text="复制下一个" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                x:Name="CopyAllButton"
+                Grid.Column="2"
+                Click="CopyAllButton_Click"
+                IsEnabled="False">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Paste" />
+                    <TextBlock Text="复制全部" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Border
+            x:Name="DropZone"
+            Grid.Row="1"
+            AllowDrop="True"
+            DragOver="Root_DragOver"
+            Drop="Root_Drop"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            CornerRadius="8"
+            Padding="28">
+            <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Spacing="8">
+                    <SymbolIcon
+                        Symbol="Paste"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <TextBlock
+                        Text="拖入路径"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Center" />
+                    <TextBlock
+                        Text="支持文件、文件夹和多选混合"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <ProgressBar
+                    x:Name="WorkProgress"
+                    Grid.Row="1"
+                    IsIndeterminate="True"
+                    Visibility="Collapsed" />
+
+                <InfoBar
+                    x:Name="StatusInfo"
+                    Grid.Row="2"
+                    IsOpen="True"
+                    Severity="Informational"
+                    Message="等待路径" />
+            </Grid>
+        </Border>
+
+        <ListView
+            x:Name="ChunkListView"
+            Grid.Row="2"
+            SelectionMode="None">
+            <ListView.Header>
+                <TextBlock
+                    Text="分片"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,8" />
+            </ListView.Header>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid
+                        Padding="0,8"
+                        ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            Text="{Binding IndexText}"
+                            VerticalAlignment="Center"
+                            FontWeight="SemiBold" />
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Spacing="2">
+                            <TextBlock
+                                Text="{Binding Title}"
+                                FontWeight="SemiBold" />
+                            <TextBlock
+                                Text="{Binding Detail}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <Button
+                            Grid.Column="2"
+                            Tag="{Binding}"
+                            Click="CopyChunkButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <SymbolIcon Symbol="Copy" />
+                                <TextBlock Text="{Binding CopyButtonText}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Window>
