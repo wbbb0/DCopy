@@ -2,7 +2,7 @@
 #define AppPublisher "wbbb0"
 #define AppExeName "DCopy.exe"
 #ifndef AppVersion
-#define AppVersion "0.1.0"
+#define AppVersion "0.0.0-dev"
 #endif
 #ifndef SourceDir
 #define SourceDir "..\artifacts\publish\win-x64"

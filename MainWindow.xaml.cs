@@ -282,16 +282,16 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            var package = await Task.Run(() =>
+            DcopyPackage package;
+            if (gitChangesOnly)
             {
-                if (!gitChangesOnly)
-                {
-                    return DcopyPackageBuilder.Create(normalizedPaths, ChunkCharLimit);
-                }
-
-                var inputs = GitChangedFileSelector.CreatePackageInputs(normalizedPaths);
-                return DcopyPackageBuilder.Create(inputs, ChunkCharLimit);
-            });
+                var inputs = await GitChangedFileSelector.CreatePackageInputsAsync(normalizedPaths);
+                package = await Task.Run(() => DcopyPackageBuilder.Create(inputs, ChunkCharLimit));
+            }
+            else
+            {
+                package = await Task.Run(() => DcopyPackageBuilder.Create(normalizedPaths, ChunkCharLimit));
+            }
 
             foreach (var chunk in package.Chunks)
             {

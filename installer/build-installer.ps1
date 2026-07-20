@@ -19,10 +19,11 @@ $installerDir = Join-Path $artifacts 'installer'
 $innoScript = Join-Path $PSScriptRoot 'DCopy.iss'
 
 [xml]$projectXml = Get-Content -LiteralPath $project
-$version = $projectXml.SelectSingleNode('/Project/PropertyGroup/Version')?.InnerText
-if ([string]::IsNullOrWhiteSpace($version)) {
-    $version = '0.1.0'
+$versionNode = $projectXml.SelectSingleNode('/Project/PropertyGroup/Version')
+if ($null -eq $versionNode -or [string]::IsNullOrWhiteSpace($versionNode.InnerText)) {
+    throw "Project version was not found in $project."
 }
+$version = $versionNode.InnerText
 
 New-Item -ItemType Directory -Path $publishDir, $installerDir -Force | Out-Null
 

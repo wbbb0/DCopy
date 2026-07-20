@@ -7,7 +7,7 @@
     <AssemblyName>DCopy</AssemblyName>
     <Product>DCopy</Product>
     <Description>Copy files and directories through chunked clipboard text.</Description>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
