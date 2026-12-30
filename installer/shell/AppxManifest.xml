@@ -1,0 +1,38 @@
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+ xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+ xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+ IgnorableNamespaces="uap uap10 rescap com desktop4 desktop5">
+ <Identity Name="DCopy.Explorer" Publisher="CN=DCopy Local Test" Version="0.1.1.0" ProcessorArchitecture="x64"/>
+ <Properties>
+  <DisplayName>DCopy</DisplayName>
+  <PublisherDisplayName>wbbb0</PublisherDisplayName>
+  <Logo>Assets\StoreLogo.png</Logo>
+  <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+ </Properties>
+ <Resources><Resource Language="en-US"/></Resources>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Applications>
+  <Application Id="DCopy" Executable="DCopy.exe" uap10:RuntimeBehavior="win32App" uap10:TrustLevel="mediumIL">
+   <uap:VisualElements AppListEntry="none" DisplayName="DCopy" Description="DCopy" BackgroundColor="transparent"
+    Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png"/>
+   <Extensions>
+    <com:Extension Category="windows.comServer">
+     <com:ComServer><com:SurrogateServer DisplayName="DCopy">
+      <com:Class Id="324F3339-532F-4A39-A652-488F604CA5B9" Path="DCopy.Shell.dll" ThreadingModel="STA"/>
+     </com:SurrogateServer></com:ComServer>
+    </com:Extension>
+    <desktop4:Extension Category="windows.fileExplorerContextMenus">
+     <desktop4:FileExplorerContextMenus>
+      <desktop5:ItemType Type="*"><desktop5:Verb Id="DCopy" Clsid="324F3339-532F-4A39-A652-488F604CA5B9"/></desktop5:ItemType>
+      <desktop5:ItemType Type="Directory"><desktop5:Verb Id="DCopy" Clsid="324F3339-532F-4A39-A652-488F604CA5B9"/></desktop5:ItemType>
+     </desktop4:FileExplorerContextMenus>
+    </desktop4:Extension>
+   </Extensions>
+  </Application>
+ </Applications>
+ <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

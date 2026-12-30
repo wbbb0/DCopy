@@ -8,12 +8,12 @@ namespace directory_copy;
 
 internal static class LaunchPathReader
 {
-    public static IEnumerable<string> GetLaunchPaths(string? activationArguments)
+    public static IEnumerable<string> GetLaunchPaths(string? activationArguments, bool hasMode)
     {
         var paths = new List<string>();
-        AddExistingPaths(paths, Environment.GetCommandLineArgs().Skip(1));
+        AddExistingPaths(paths, Environment.GetCommandLineArgs().Skip(hasMode ? 2 : 1));
 
-        if (paths.Count == 0 && !string.IsNullOrWhiteSpace(activationArguments))
+        if (!hasMode && paths.Count == 0 && !string.IsNullOrWhiteSpace(activationArguments))
         {
             AddExistingPaths(paths, SplitCommandLine(activationArguments));
         }

@@ -6,7 +6,9 @@ param(
     [ValidateSet('x64')]
     [string]$Platform = 'x64',
 
-    [string]$RuntimeIdentifier = 'win-x64'
+    [string]$RuntimeIdentifier = 'win-x64',
+    [ValidatePattern('^[A-Fa-f0-9]{40}$')]
+    [string]$SigningThumbprint
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +26,18 @@ if ($null -eq $versionNode -or [string]::IsNullOrWhiteSpace($versionNode.InnerTe
     throw "Project version was not found in $project."
 }
 $version = $versionNode.InnerText
+if ($SigningThumbprint) {
+    $installerDir = Join-Path $installerDir 'signed'
+    $publishDir = Join-Path $artifacts "signed-publish\$RuntimeIdentifier"
+    $signTool = Get-ChildItem "$([Environment]::GetFolderPath('ProgramFilesX86'))\Windows Kits\10\bin\*\x64\signtool.exe" |
+        Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+    if (!$signTool) { throw 'Windows SDK SignTool missing.' }
+}
+
+function Invoke-CodeSigning([string]$Path) {
+    & $signTool sign /sha1 $SigningThumbprint /fd SHA256 $Path
+    if ($LASTEXITCODE -ne 0) { throw "Signing failed: $Path" }
+}
 
 New-Item -ItemType Directory -Path $publishDir, $installerDir -Force | Out-Null
 
@@ -39,6 +53,18 @@ dotnet publish $project `
     -p:DebugType=none `
     -p:DebugSymbols=false `
     -o $publishDir
+if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
+$defines = @()
+if ($SigningThumbprint) {
+    $cert = Get-Item "Cert:\CurrentUser\My\$SigningThumbprint"
+    if ($cert.Subject -ne 'CN=DCopy Local Test') { throw 'Unexpected DCopy identity publisher.' }
+    $defines += "/DCertData=$([Convert]::ToBase64String($cert.RawData))"
+    & "$PSScriptRoot\shell\build.ps1" $publishDir $version (Split-Path $signTool) $cert
+    foreach ($file in 'DCopy.exe','DCopy.Shell.dll','DCopy.msix') {
+        Invoke-CodeSigning (Join-Path $publishDir $file)
+    }
+    $defines += "/DSigner=$SigningThumbprint"
+}
 
 function Find-InnoCompiler {
     if ($env:ISCC_PATH -and (Test-Path -LiteralPath $env:ISCC_PATH)) {
@@ -70,9 +96,12 @@ function Find-InnoCompiler {
 
 $iscc = Find-InnoCompiler
 & $iscc `
+    @defines `
     "/DSourceDir=$publishDir" `
     "/DOutputDir=$installerDir" `
     "/DAppVersion=$version" `
     $innoScript
+if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
+if ($SigningThumbprint) { Invoke-CodeSigning (Join-Path $installerDir "DCopy-Setup-$version-win-x64.exe") }
 
 Write-Host "Installer output: $installerDir"

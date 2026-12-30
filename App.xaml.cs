@@ -19,10 +19,18 @@ public partial class App : Application
         _window = new MainWindow();
         _trayIcon = new TrayIconService(_window, ExitFromTray);
 
-        var launchPaths = LaunchPathReader.GetLaunchPaths(args.Arguments).ToList();
+        var command = Environment.GetCommandLineArgs().ElementAtOrDefault(1);
+        bool? gitOnly = command switch
+        {
+            "--git" => true,
+            "--all" => false,
+            _ => null
+        };
+        var launchPaths = LaunchPathReader.GetLaunchPaths(args.Arguments, gitOnly.HasValue).ToList();
         if (launchPaths.Count > 0)
         {
-            _window.QueuePaths(launchPaths);
+            _window.ShowFromTray();
+            _window.QueuePaths(launchPaths, gitOnly);
         }
     }
 

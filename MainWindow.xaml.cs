@@ -56,9 +56,9 @@ public sealed partial class MainWindow : Window
         InitializeWindow();
     }
 
-    public void QueuePaths(IReadOnlyList<string> paths)
+    public void QueuePaths(IReadOnlyList<string> paths, bool? gitOnly)
     {
-        _ = DispatcherQueue.TryEnqueue(async () => await PackagePathsAsync(paths));
+        _ = DispatcherQueue.TryEnqueue(async () => await PackagePathsAsync(paths, gitOnly));
     }
 
     public void ShowFromTray()
@@ -257,7 +257,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async Task PackagePathsAsync(IReadOnlyList<string> paths)
+    private async Task PackagePathsAsync(IReadOnlyList<string> paths, bool? gitOnly = null)
     {
         var normalizedPaths = paths
             .Where(path => !string.IsNullOrWhiteSpace(path))
@@ -274,7 +274,7 @@ public sealed partial class MainWindow : Window
         _chunks.Clear();
         CopyNextButton.IsEnabled = false;
         CopyAllButton.IsEnabled = false;
-        var gitChangesOnly = GitChangesOnlyCheckBox.IsChecked == true;
+        var gitChangesOnly = gitOnly ?? (GitChangesOnlyCheckBox.IsChecked == true);
         SummaryText.Text = gitChangesOnly ? "正在读取 Git 修改" : "正在压缩";
         SetStatus(
             gitChangesOnly ? $"正在从 {normalizedPaths.Count} 个路径筛选 Git 修改" : $"正在处理 {normalizedPaths.Count} 个路径",
